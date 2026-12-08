@@ -1,37 +1,54 @@
 import { useState } from "react";
 import ScoreSummary from "../components/ScoreSummary";
 import ScoreButtons from "../components/ScoreButtons";
+import PlayerPicker from "../components/PlayerPicker";
+import Scorecard from "../components/Scorecard";
+import { BALL_TYPES } from "../constants/ballTypes";
 import { calculateInnings, isInningsComplete, ballLabel } from "../utils/innings";
 import { calculateTarget, calculateRequiredRate, getMatchResult } from "../utils/matchResult";
+import { nextLineup } from "../utils/lineup";
+
+const EMPTY_LINEUP = { striker: null, nonStriker: null, bowler: null };
 
 function ScoringScreen({ match, onBack }) {
-  // Two lists of balls, one per innings.
   const [firstBalls, setFirstBalls] = useState([]);
   const [secondBalls, setSecondBalls] = useState([]);
-
-  // Which innings are we in? 1 or 2. (Team A bats first, Team B second.)
   const [currentInnings, setCurrentInnings] = useState(1);
 
-  // ---- Derived data (calculated, never stored) ----
+  // Who is at the crease and bowling right now. null = not chosen yet.
+  const [lineup, setLineup] = useState(EMPTY_LINEUP);
+
+  // ---- Derived data ----
   const first = calculateInnings(firstBalls);
   const second = calculateInnings(secondBalls);
-
   const target = calculateTarget(first.runs);
 
   const firstDone = isInningsComplete(first, match.overs, match.teamA.players.length);
   const secondDone = isInningsComplete(second, match.overs, match.teamB.players.length, target);
-
   const matchFinished = currentInnings === 2 && secondDone;
 
-  // Which team is batting right now, and which list are we adding to?
   const isFirst = currentInnings === 1;
   const battingTeam = isFirst ? match.teamA : match.teamB;
+  const bowlingTeam = isFirst ? match.teamB : match.teamA;
   const balls = isFirst ? firstBalls : secondBalls;
   const setBalls = isFirst ? setFirstBalls : setSecondBalls;
   const innings = isFirst ? first : second;
   const inningsOver = isFirst ? firstDone : secondDone;
 
-  // Chase info (only in the 2nd innings)
+  const lineupReady = lineup.striker && lineup.nonStriker && lineup.bowler;
+
+  // Batters who are not out and not already at the crease
+  const outPlayers = balls
+    .filter((b) => b.type === BALL_TYPES.WICKET)
+    .map((b) => b.outBatter);
+  const batterOptions = battingTeam.players.filter(
+    (p) => !outPlayers.includes(p) && p !== lineup.striker && p !== lineup.nonStriker
+  );
+
+  // The bowler of the last over cannot bowl the next over
+  const lastBowler = balls.length > 0 ? balls[balls.length - 1].bowler : null;
+  const bowlerOptions = bowlingTeam.players.filter((p) => p !== lastBowler);
+
   const maxBalls = match.overs * 6;
   const chase = isFirst
     ? null
@@ -53,17 +70,40 @@ function ScoringScreen({ match, onBack }) {
     : null;
 
   // ---- Actions ----
+  function pickPlayer(slot, name) {
+    if (name === "") return;
+    setLineup({ ...lineup, [slot]: name });
+  }
+
   function addBall(ball) {
-    if (inningsOver) return;
-    setBalls([...balls, ball]);
+    if (inningsOver || !lineupReady) return;
+
+    // Attach who was involved in this ball
+    const fullBall = {
+      ...ball,
+      striker: lineup.striker,
+      nonStriker: lineup.nonStriker,
+      bowler: lineup.bowler,
+    };
+    if (ball.type === BALL_TYPES.WICKET) {
+      fullBall.outBatter = lineup.striker;
+    }
+
+    const newBalls = [...balls, fullBall];
+    setBalls(newBalls);
+    setLineup(nextLineup(lineup, fullBall, calculateInnings(newBalls).legalBalls));
   }
 
   function undoLastBall() {
+    const last = balls[balls.length - 1];
     setBalls(balls.slice(0, -1));
+    // Put the players back exactly as they were before that ball
+    setLineup({ striker: last.striker, nonStriker: last.nonStriker, bowler: last.bowler });
   }
 
   function startSecondInnings() {
     setCurrentInnings(2);
+    setLineup(EMPTY_LINEUP);
   }
 
   const recentBalls = balls.slice(-6);
@@ -75,7 +115,6 @@ function ScoringScreen({ match, onBack }) {
         {match.overs} overs · Innings {currentInnings}
       </p>
 
-      {/* Show the first innings score as a small card during the chase */}
       {!isFirst && (
         <section className="card">
           <p className="muted">
@@ -98,11 +137,20 @@ function ScoringScreen({ match, onBack }) {
         </section>
       )}
 
-      {/* Button to move from innings 1 to innings 2 */}
       {isFirst && firstDone && (
         <button className="primary" onClick={startSecondInnings}>
           Start 2nd innings →
         </button>
+      )}
+
+      {/* Ask for missing players (not when the innings is finished) */}
+      {!inningsOver && !lineupReady && (
+        <PlayerPicker
+          lineup={lineup}
+          batterOptions={batterOptions}
+          bowlerOptions={bowlerOptions}
+          onPick={pickPlayer}
+        />
       )}
 
       <section className="card">
@@ -120,9 +168,25 @@ function ScoringScreen({ match, onBack }) {
       <ScoreButtons
         onBall={addBall}
         onUndo={undoLastBall}
-        disabled={inningsOver}
+        disabled={inningsOver || !lineupReady}
         canUndo={balls.length > 0 && !matchFinished}
       />
+
+      {/* Scorecards */}
+      {firstBalls.length > 0 && (
+        <Scorecard
+          title={`${match.teamA.name} innings`}
+          balls={firstBalls}
+          lineup={isFirst ? lineup : null}
+        />
+      )}
+      {secondBalls.length > 0 && (
+        <Scorecard
+          title={`${match.teamB.name} innings`}
+          balls={secondBalls}
+          lineup={isFirst ? null : lineup}
+        />
+      )}
 
       <button onClick={onBack}>← Back to Create Match</button>
     </div>

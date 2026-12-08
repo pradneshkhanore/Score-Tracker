@@ -1,6 +1,3 @@
-// The kinds of delivery we can record.
-// Using named constants avoids typos like "wide " vs "wide".
-
 export const BALL_TYPES = {
   RUN: "RUN",
   WIDE: "WIDE",
@@ -9,3 +6,7 @@ export const BALL_TYPES = {
   LEG_BYE: "LEG_BYE",
   WICKET: "WICKET",
 };
+
+// Ways a batter can get out
+export const DISMISSALS = ["Bowled", "Caught", "LBW", "Stumped", "Run out"];
+export const RUN_OUT = "Run out"; // a run out is not credited to the bowler

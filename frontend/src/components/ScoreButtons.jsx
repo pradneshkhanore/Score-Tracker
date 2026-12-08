@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { BALL_TYPES } from "../constants/ballTypes";
+import { BALL_TYPES, DISMISSALS } from "../constants/ballTypes";
 
 function ScoreButtons({ onBall, onUndo, disabled, canUndo }) {
   const runOptions = [0, 1, 2, 3, 4, 6];
 
-  // How many runs go with the next extra (default: 1 total run)
   const [extraRuns, setExtraRuns] = useState(1);
+  const [dismissal, setDismissal] = useState(DISMISSALS[0]);
 
   function addExtra(type) {
     onBall({ type, runs: Number(extraRuns) });
-    setExtraRuns(1); // reset for the next extra
+    setExtraRuns(1);
   }
 
   return (
@@ -55,11 +55,22 @@ function ScoreButtons({ onBall, onUndo, disabled, canUndo }) {
       </div>
 
       <h3>Wicket</h3>
+      <label>
+        How was the striker out?
+        <select value={dismissal} onChange={(e) => setDismissal(e.target.value)}>
+          {DISMISSALS.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <div className="button-grid">
         <button
           className="danger"
           disabled={disabled}
-          onClick={() => onBall({ type: BALL_TYPES.WICKET })}
+          onClick={() => onBall({ type: BALL_TYPES.WICKET, dismissal })}
         >
           Wicket
         </button>

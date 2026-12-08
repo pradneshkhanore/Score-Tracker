@@ -32,6 +32,9 @@ function CreateMatch({ onMatchCreated }) {
     if (playersA.length < 2 || playersB.length < 2) {
       return setError("Each team needs at least 2 players.");
     }
+    if (new Set(playersA).size !== playersA.length || new Set(playersB).size !== playersB.length) {
+      return setError("Player names must be unique in a team. Add an initial");
+    }
     if (!Number.isInteger(overs) || overs < 1 || overs > 50) {
       return setError("Overs must be a whole number between 1 and 50.");
     }

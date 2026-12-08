@@ -108,3 +108,18 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .result-box h2 { margin: 0.5rem 0; }
 
 button.primary { margin-bottom: 1rem; }
+
+.picker { border: 2px solid #1b6b3a; }
+
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+
+th, td {
+  text-align: right;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid #e3ebe6;
+}
+
+th:first-child, td:first-child { text-align: left; }
+th { color: #5f7066; font-size: 0.85rem; }
