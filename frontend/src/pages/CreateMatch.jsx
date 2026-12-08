@@ -35,6 +35,12 @@ function CreateMatch({ onMatchCreated }) {
     if (new Set(playersA).size !== playersA.length || new Set(playersB).size !== playersB.length) {
       return setError("Player names must be unique in a team. Add an initial");
     }
+        if (playersA.length > 15 || playersB.length > 15) {
+      return setError("A team can have at most 15 players.");
+    }
+    if (teamAName.trim().length > 50 || teamBName.trim().length > 50) {
+      return setError("Team names can be at most 50 characters.");
+    }
     if (!Number.isInteger(overs) || overs < 1 || overs > 50) {
       return setError("Overs must be a whole number between 1 and 50.");
     }

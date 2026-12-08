@@ -7,6 +7,8 @@ import { BALL_TYPES } from "../constants/ballTypes";
 import { calculateInnings, isInningsComplete, ballLabel } from "../utils/innings";
 import { calculateTarget, calculateRequiredRate, getMatchResult } from "../utils/matchResult";
 import { nextLineup } from "../utils/lineup";
+import { Link } from "react-router-dom";
+import { saveMatch } from "../api/matches";
 
 const EMPTY_LINEUP = { striker: null, nonStriker: null, bowler: null };
 
@@ -17,6 +19,11 @@ function ScoringScreen({ match, onBack }) {
 
   // Who is at the crease and bowling right now. null = not chosen yet.
   const [lineup, setLineup] = useState(EMPTY_LINEUP);
+
+    // Saving status: "idle" | "saving" | "saved" | "error"
+  const [saveStatus, setSaveStatus] = useState("idle");
+  const [savedId, setSavedId] = useState(null);
+  const [saveError, setSaveError] = useState("");
 
   // ---- Derived data ----
   const first = calculateInnings(firstBalls);
@@ -70,6 +77,28 @@ function ScoringScreen({ match, onBack }) {
     : null;
 
   // ---- Actions ----
+
+    async function handleSave() {
+    setSaveStatus("saving");
+    setSaveError("");
+    try {
+      const saved = await saveMatch({
+        format: match.format,
+        overs: match.overs,
+        teamA: match.teamA,
+        teamB: match.teamB,
+        firstInningsBalls: firstBalls,
+        secondInningsBalls: secondBalls,
+        result,
+      });
+      setSavedId(saved.id);
+      setSaveStatus("saved");
+    } catch (err) {
+      setSaveError(err.message);
+      setSaveStatus("error");
+    }
+  }
+
   function pickPlayer(slot, name) {
     if (name === "") return;
     setLineup({ ...lineup, [slot]: name });
@@ -134,6 +163,25 @@ function ScoringScreen({ match, onBack }) {
       {result && (
         <section className="card result-box">
           <h2>🏆 {result}</h2>
+        </section>
+      )}
+
+            {matchFinished && (
+        <section className="card">
+          {saveStatus === "saved" ? (
+            <p>
+              ✅ Match saved. <Link to={`/matches/${savedId}`}>View scorecard</Link>
+            </p>
+          ) : (
+            <button
+              className="primary"
+              onClick={handleSave}
+              disabled={saveStatus === "saving"}
+            >
+              {saveStatus === "saving" ? "Saving..." : "💾 Save match"}
+            </button>
+          )}
+          {saveStatus === "error" && <p className="error">Could not save: {saveError}</p>}
         </section>
       )}
 
