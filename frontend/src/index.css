@@ -1,0 +1,57 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f3f6f4;
+  color: #1b2a22;
+}
+
+.container { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+h1 { color: #1b6b3a; }
+
+.card {
+  background: white;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.teams-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* On small screens (phones), stack the teams */
+@media (max-width: 700px) {
+  .teams-grid { grid-template-columns: 1fr; }
+}
+
+label { display: block; margin-bottom: 0.75rem; font-weight: 600; }
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.55rem;
+  border: 1px solid #c5d0c9;
+  border-radius: 6px;
+  font: inherit;
+}
+
+button {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+
+button.primary { background: #1b6b3a; color: white; }
+
+.error { color: #b3261e; font-weight: 600; }
+
+pre { background: #f3f6f4; padding: 0.75rem; overflow-x: auto; }
