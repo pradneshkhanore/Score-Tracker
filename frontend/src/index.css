@@ -55,3 +55,39 @@ button.primary { background: #1b6b3a; color: white; }
 .error { color: #b3261e; font-weight: 600; }
 
 pre { background: #f3f6f4; padding: 0.75rem; overflow-x: auto; }
+
+.muted { color: #5f7066; margin: 0.25rem 0; }
+
+.score-summary { text-align: center; }
+.big-score { font-size: 3rem; margin: 0.25rem 0; color: #1b6b3a; }
+
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.button-grid button {
+  background: #e4ece7;
+  padding: 0.9rem 0.5rem;
+  font-weight: 600;
+}
+
+.button-grid button:hover:not(:disabled) { background: #d2e0d8; }
+.button-grid button.danger { background: #b3261e; color: white; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.ball-strip { display: flex; gap: 0.5rem; flex-wrap: wrap; min-height: 2.5rem; }
+
+.ball-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #1b6b3a;
+  color: white;
+  font-weight: 700;
+}
