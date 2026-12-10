@@ -28,6 +28,7 @@ class MatchCreate(BaseModel):
     firstInningsBalls: list[Ball] = []
     secondInningsBalls: list[Ball] = []
     result: Optional[str] = None
+    toss: Optional[str] = Field(default=None, max_length=200)
 
 
 class MatchOut(MatchCreate):

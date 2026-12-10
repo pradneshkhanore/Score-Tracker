@@ -9,8 +9,8 @@ def save_match(data: MatchCreate) -> dict:
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO matches (format, overs, result) VALUES (%s, %s, %s) RETURNING id",
-                (data.format, data.overs, data.result),
+                "INSERT INTO matches (format, overs, result, toss) VALUES (%s, %s, %s, %s) RETURNING id",
+                (data.format, data.overs, data.result, data.toss),
             )
             match_id = cur.fetchone()["id"]
 
@@ -52,7 +52,7 @@ def get_all_matches() -> list[dict]:
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT id, format, overs, result, created_at FROM matches ORDER BY id DESC"
+                "SELECT id, format, overs, result, toss, created_at FROM matches ORDER BY id DESC"
             )
             rows = cur.fetchall()
             return [_build_match(cur, row) for row in rows]
@@ -62,7 +62,7 @@ def get_match(match_id: int) -> dict | None:
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT id, format, overs, result, created_at FROM matches WHERE id = %s",
+                "SELECT id, format, overs, result, toss, created_at FROM matches WHERE id = %s",
                 (match_id,),
             )
             row = cur.fetchone()
@@ -111,8 +111,24 @@ def _build_match(cur, m: dict) -> dict:
         "format": m["format"],
         "overs": m["overs"],
         "result": m["result"],
+        "toss": m["toss"],
         "teamA": teams["A"],
         "teamB": teams["B"],
         "firstInningsBalls": first,
         "secondInningsBalls": second,
     }
+
+def delete_match(match_id: int) -> bool:
+    """Delete one match. Returns True if a match was deleted."""
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM matches WHERE id = %s", (match_id,))
+            return cur.rowcount > 0  # rowcount = how many rows were deleted
+
+
+def delete_all_matches() -> int:
+    """Delete every match. Returns how many were deleted."""
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM matches")
+            return cur.rowcount

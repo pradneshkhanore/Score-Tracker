@@ -5,6 +5,7 @@ CREATE TABLE matches (
     format      TEXT        NOT NULL,
     overs       INTEGER     NOT NULL CHECK (overs BETWEEN 1 AND 50),
     result      TEXT,
+    toss        TEXT,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
