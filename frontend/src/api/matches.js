@@ -44,3 +44,11 @@ export function fetchMatches() {
 export function fetchMatch(id) {
   return request(`/matches/${id}`);
 }
+
+export function deleteMatch(id) {
+  return request(`/matches/${id}`, { method: "DELETE" });
+}
+
+export function deleteAllMatches() {
+  return request("/matches", { method: "DELETE" });
+}

@@ -4,25 +4,28 @@ import { MATCH_FORMATS } from "../constants/matchFormats";
 import { parsePlayers } from "../utils/parsePlayers";
 
 function CreateMatch({ onMatchCreated }) {
-  // Each useState holds one piece of form data.
   const [formatId, setFormatId] = useState("GULLY");
   const [customOvers, setCustomOvers] = useState(5);
   const [teamAName, setTeamAName] = useState("");
   const [teamAPlayers, setTeamAPlayers] = useState("");
   const [teamBName, setTeamBName] = useState("");
   const [teamBPlayers, setTeamBPlayers] = useState("");
+
+  // Toss: who won ("A" or "B") and what they chose ("BAT" or "BOWL")
+  const [tossWinner, setTossWinner] = useState("A");
+  const [tossDecision, setTossDecision] = useState("BAT");
+
   const [error, setError] = useState("");
 
   const selectedFormat = MATCH_FORMATS.find((f) => f.id === formatId);
   const overs = selectedFormat.id === "CUSTOM" ? Number(customOvers) : selectedFormat.overs;
 
   function handleSubmit(event) {
-    event.preventDefault(); // stop the browser from reloading the page
+    event.preventDefault();
 
     const playersA = parsePlayers(teamAPlayers);
     const playersB = parsePlayers(teamBPlayers);
 
-    // Basic validation
     if (!teamAName.trim() || !teamBName.trim()) {
       return setError("Both teams need a name.");
     }
@@ -33,9 +36,9 @@ function CreateMatch({ onMatchCreated }) {
       return setError("Each team needs at least 2 players.");
     }
     if (new Set(playersA).size !== playersA.length || new Set(playersB).size !== playersB.length) {
-      return setError("Player names must be unique in a team. Add an initial");
+      return setError("Player names must be unique in a team. Add an initial, e.g. Rahul K and Rahul S.");
     }
-        if (playersA.length > 15 || playersB.length > 15) {
+    if (playersA.length > 15 || playersB.length > 15) {
       return setError("A team can have at most 15 players.");
     }
     if (teamAName.trim().length > 50 || teamBName.trim().length > 50) {
@@ -47,12 +50,24 @@ function CreateMatch({ onMatchCreated }) {
 
     setError("");
 
-    // Build one clean match object. This shape will later become our database/API shape.
+    const formTeamA = { name: teamAName.trim(), players: playersA };
+    const formTeamB = { name: teamBName.trim(), players: playersB };
+
+    // Work out who won the toss and who bats first
+    const winner = tossWinner === "A" ? formTeamA : formTeamB;
+    const loser = tossWinner === "A" ? formTeamB : formTeamA;
+    const winnerBats = tossDecision === "BAT";
+
+    const batsFirst = winnerBats ? winner : loser;
+    const batsSecond = winnerBats ? loser : winner;
+
+    // From here on, teamA = bats first, teamB = bats second.
     const match = {
       format: formatId,
       overs,
-      teamA: { name: teamAName.trim(), players: playersA },
-      teamB: { name: teamBName.trim(), players: playersB },
+      toss: `${winner.name} won the toss and chose to ${winnerBats ? "bat" : "bowl"}`,
+      teamA: batsFirst,
+      teamB: batsSecond,
     };
 
     onMatchCreated(match);
@@ -104,6 +119,26 @@ function CreateMatch({ onMatchCreated }) {
           onPlayersChange={setTeamBPlayers}
         />
       </div>
+
+      <section className="card">
+        <h2>Toss</h2>
+
+        <label>
+          Toss won by
+          <select value={tossWinner} onChange={(e) => setTossWinner(e.target.value)}>
+            <option value="A">{teamAName.trim() || "Team A"}</option>
+            <option value="B">{teamBName.trim() || "Team B"}</option>
+          </select>
+        </label>
+
+        <label>
+          Chose to
+          <select value={tossDecision} onChange={(e) => setTossDecision(e.target.value)}>
+            <option value="BAT">Bat first</option>
+            <option value="BOWL">Bowl first</option>
+          </select>
+        </label>
+      </section>
 
       {error && <p className="error">{error}</p>}
 

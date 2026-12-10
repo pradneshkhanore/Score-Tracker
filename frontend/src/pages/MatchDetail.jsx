@@ -29,6 +29,7 @@ function MatchDetail() {
         </h2>
         <p>{match.overs} overs · {new Date(match.createdAt).toLocaleDateString()}</p>
         <h3>🏆 {match.result}</h3>
+        {match.toss && <p>🪙 {match.toss}</p>}
       </section>
 
       <Scorecard

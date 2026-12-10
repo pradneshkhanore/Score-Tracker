@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchMatches } from "../api/matches";
+import { fetchMatches, deleteAllMatches } from "../api/matches";
 import { calculateInnings } from "../utils/innings";
 
 function MatchList() {
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
-  // Runs once, when this page appears.
   useEffect(() => {
     fetchMatches()
       .then(setMatches)
@@ -16,15 +17,41 @@ function MatchList() {
       .finally(() => setLoading(false));
   }, []);
 
+  async function handleClearAll() {
+    // window.confirm shows an OK / Cancel box
+    const sure = window.confirm(
+      `Delete all ${matches.length} saved matches? This cannot be undone.`
+    );
+    if (!sure) return;
+
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteAllMatches();
+      setMatches([]); // empty the list on screen
+    } catch (err) {
+      setDeleteError(err.message);
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   if (loading) return <p>Loading matches...</p>;
   if (error) return <p className="error">{error}</p>;
   if (matches.length === 0) return <p className="muted">No saved matches yet.</p>;
 
   return (
     <div>
-      <h2>Previous matches</h2>
+      <div className="list-header">
+        <h2>Previous matches ({matches.length})</h2>
+        <button className="danger-btn" onClick={handleClearAll} disabled={deleting}>
+          {deleting ? "Deleting..." : "🗑 Clear all matches"}
+        </button>
+      </div>
+
+      {deleteError && <p className="error">{deleteError}</p>}
+
       {matches.map((m) => {
-        // Scores are calculated from the saved balls, same as in live scoring
         const first = calculateInnings(m.firstInningsBalls);
         const second = calculateInnings(m.secondInningsBalls);
 

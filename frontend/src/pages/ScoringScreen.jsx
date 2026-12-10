@@ -1,13 +1,14 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import ScoreSummary from "../components/ScoreSummary";
 import ScoreButtons from "../components/ScoreButtons";
 import PlayerPicker from "../components/PlayerPicker";
 import Scorecard from "../components/Scorecard";
+import OverByOver from "../components/OverByOver";
 import { BALL_TYPES } from "../constants/ballTypes";
-import { calculateInnings, isInningsComplete, ballLabel } from "../utils/innings";
+import { calculateInnings, isInningsComplete } from "../utils/innings";
 import { calculateTarget, calculateRequiredRate, getMatchResult } from "../utils/matchResult";
 import { nextLineup } from "../utils/lineup";
-import { Link } from "react-router-dom";
 import { saveMatch } from "../api/matches";
 
 const EMPTY_LINEUP = { striker: null, nonStriker: null, bowler: null };
@@ -16,11 +17,9 @@ function ScoringScreen({ match, onBack }) {
   const [firstBalls, setFirstBalls] = useState([]);
   const [secondBalls, setSecondBalls] = useState([]);
   const [currentInnings, setCurrentInnings] = useState(1);
-
-  // Who is at the crease and bowling right now. null = not chosen yet.
   const [lineup, setLineup] = useState(EMPTY_LINEUP);
 
-    // Saving status: "idle" | "saving" | "saved" | "error"
+  // Saving status: "idle" | "saving" | "saved" | "error"
   const [saveStatus, setSaveStatus] = useState("idle");
   const [savedId, setSavedId] = useState(null);
   const [saveError, setSaveError] = useState("");
@@ -44,7 +43,6 @@ function ScoringScreen({ match, onBack }) {
 
   const lineupReady = lineup.striker && lineup.nonStriker && lineup.bowler;
 
-  // Batters who are not out and not already at the crease
   const outPlayers = balls
     .filter((b) => b.type === BALL_TYPES.WICKET)
     .map((b) => b.outBatter);
@@ -52,7 +50,6 @@ function ScoringScreen({ match, onBack }) {
     (p) => !outPlayers.includes(p) && p !== lineup.striker && p !== lineup.nonStriker
   );
 
-  // The bowler of the last over cannot bowl the next over
   const lastBowler = balls.length > 0 ? balls[balls.length - 1].bowler : null;
   const bowlerOptions = bowlingTeam.players.filter((p) => p !== lastBowler);
 
@@ -77,14 +74,14 @@ function ScoringScreen({ match, onBack }) {
     : null;
 
   // ---- Actions ----
-
-    async function handleSave() {
+  async function handleSave() {
     setSaveStatus("saving");
     setSaveError("");
     try {
       const saved = await saveMatch({
         format: match.format,
         overs: match.overs,
+        toss: match.toss,
         teamA: match.teamA,
         teamB: match.teamB,
         firstInningsBalls: firstBalls,
@@ -107,7 +104,6 @@ function ScoringScreen({ match, onBack }) {
   function addBall(ball) {
     if (inningsOver || !lineupReady) return;
 
-    // Attach who was involved in this ball
     const fullBall = {
       ...ball,
       striker: lineup.striker,
@@ -126,7 +122,6 @@ function ScoringScreen({ match, onBack }) {
   function undoLastBall() {
     const last = balls[balls.length - 1];
     setBalls(balls.slice(0, -1));
-    // Put the players back exactly as they were before that ball
     setLineup({ striker: last.striker, nonStriker: last.nonStriker, bowler: last.bowler });
   }
 
@@ -135,14 +130,13 @@ function ScoringScreen({ match, onBack }) {
     setLineup(EMPTY_LINEUP);
   }
 
-  const recentBalls = balls.slice(-6);
-
   return (
     <div>
       <p>
         <strong>{match.teamA.name}</strong> vs <strong>{match.teamB.name}</strong> ·{" "}
         {match.overs} overs · Innings {currentInnings}
       </p>
+      {match.toss && <p className="muted">🪙 {match.toss}</p>}
 
       {!isFirst && (
         <section className="card">
@@ -166,7 +160,7 @@ function ScoringScreen({ match, onBack }) {
         </section>
       )}
 
-            {matchFinished && (
+      {matchFinished && (
         <section className="card">
           {saveStatus === "saved" ? (
             <p>
@@ -191,7 +185,6 @@ function ScoringScreen({ match, onBack }) {
         </button>
       )}
 
-      {/* Ask for missing players (not when the innings is finished) */}
       {!inningsOver && !lineupReady && (
         <PlayerPicker
           lineup={lineup}
@@ -201,18 +194,6 @@ function ScoringScreen({ match, onBack }) {
         />
       )}
 
-      <section className="card">
-        <h3>Last 6 deliveries</h3>
-        <div className="ball-strip">
-          {recentBalls.length === 0 && <span className="muted">No balls yet</span>}
-          {recentBalls.map((ball, index) => (
-            <span key={index} className="ball-chip">
-              {ballLabel(ball)}
-            </span>
-          ))}
-        </div>
-      </section>
-
       <ScoreButtons
         onBall={addBall}
         onUndo={undoLastBall}
@@ -220,7 +201,9 @@ function ScoringScreen({ match, onBack }) {
         canUndo={balls.length > 0 && !matchFinished}
       />
 
-      {/* Scorecards */}
+      {/* One row per over, newest at the bottom */}
+      <OverByOver balls={balls} />
+
       {firstBalls.length > 0 && (
         <Scorecard
           title={`${match.teamA.name} innings`}
