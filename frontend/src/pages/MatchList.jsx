@@ -17,18 +17,21 @@ function MatchList() {
       .finally(() => setLoading(false));
   }, []);
 
-  async function handleClearAll() {
-    // window.confirm shows an OK / Cancel box
+    async function handleClearAll() {
     const sure = window.confirm(
       `Delete all ${matches.length} saved matches? This cannot be undone.`
     );
     if (!sure) return;
 
+    // Ask for the admin key. Cancel or an empty answer stops here.
+    const adminKey = window.prompt("Enter the admin key to delete all matches:");
+    if (!adminKey) return;
+
     setDeleting(true);
     setDeleteError("");
     try {
-      await deleteAllMatches();
-      setMatches([]); // empty the list on screen
+      await deleteAllMatches(adminKey);
+      setMatches([]);
     } catch (err) {
       setDeleteError(err.message);
     } finally {

@@ -1,17 +1,17 @@
-// Where the backend lives. Later we can change it without editing code.
 const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
-// One function that every request goes through.
 async function request(path, options = {}) {
+  const { headers, ...rest } = options;
+
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, {
-      headers: { "Content-Type": "application/json" },
-      ...options,
+      ...rest,
+      // Our default header, plus any extra headers the caller passes
+      headers: { "Content-Type": "application/json", ...headers },
     });
   } catch {
-    // fetch itself failed: backend is off, or CORS blocked it
-    throw new Error("Cannot reach the server. Is the backend running?");
+    throw new Error("Cannot reach the server. It may be waking up, so try again in a minute.");
   }
 
   if (!response.ok) {
@@ -21,7 +21,6 @@ async function request(path, options = {}) {
       if (typeof body.detail === "string") {
         message = body.detail;
       } else if (Array.isArray(body.detail)) {
-        // FastAPI validation errors come as a list
         message = body.detail.map((d) => d.msg).join("; ");
       }
     } catch {
@@ -45,10 +44,16 @@ export function fetchMatch(id) {
   return request(`/matches/${id}`);
 }
 
-export function deleteMatch(id) {
-  return request(`/matches/${id}`, { method: "DELETE" });
+export function deleteMatch(id, adminKey) {
+  return request(`/matches/${id}`, {
+    method: "DELETE",
+    headers: { "X-Admin-Key": adminKey },
+  });
 }
 
-export function deleteAllMatches() {
-  return request("/matches", { method: "DELETE" });
+export function deleteAllMatches(adminKey) {
+  return request("/matches", {
+    method: "DELETE",
+    headers: { "X-Admin-Key": adminKey },
+  });
 }
