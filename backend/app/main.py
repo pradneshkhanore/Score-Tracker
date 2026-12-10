@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import storage
 from .schemas import MatchCreate, MatchOut
 
-app = FastAPI(title="GullyScore API")
+app = FastAPI(title="Score Tracker API")
 
 # Which websites may call this API. Comma-separated list from an environment variable.
 origins_text = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")

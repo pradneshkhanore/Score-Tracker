@@ -1,4 +1,4 @@
--- GullyScore database schema
+-- Score Tracker database schema
 
 CREATE TABLE matches (
     id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
