@@ -10,7 +10,7 @@ function App() {
 
   return (
     <main className="container">
-      <h1>🏏 GullyScore</h1>
+      <h1> Score Tracker</h1>
 
       <nav className="nav">
         <NavLink to="/" end>New match</NavLink>
