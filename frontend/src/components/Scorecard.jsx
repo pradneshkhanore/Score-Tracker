@@ -1,5 +1,6 @@
 import { calculateBatting, calculateBowling } from "../utils/scorecard";
 import { calculateInnings } from "../utils/innings";
+import Partnerships from "./Partnerships";
 
 function Scorecard({ title, balls, lineup }) {
   const batting = calculateBatting(balls, lineup);
@@ -73,6 +74,7 @@ function Scorecard({ title, balls, lineup }) {
           </tbody>
         </table>
       </div>
+      <Partnerships balls={balls} />
     </section>
   );
 }

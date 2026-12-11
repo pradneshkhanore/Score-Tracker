@@ -10,6 +10,7 @@ import { calculateInnings, isInningsComplete } from "../utils/innings";
 import { calculateTarget, calculateRequiredRate, getMatchResult } from "../utils/matchResult";
 import { nextLineup } from "../utils/lineup";
 import { saveMatch } from "../api/matches";
+import TopPerformers from "../components/TopPerformers";
 
 const EMPTY_LINEUP = { striker: null, nonStriker: null, bowler: null };
 
@@ -158,6 +159,15 @@ function ScoringScreen({ match, onBack }) {
         <section className="card result-box">
           <h2>🏆 {result}</h2>
         </section>
+      )}
+
+      {matchFinished && (
+        <TopPerformers
+          firstBalls={firstBalls}
+          secondBalls={secondBalls}
+          teamAName={match.teamA.name}
+          teamBName={match.teamB.name}
+        />
       )}
 
       {matchFinished && (
