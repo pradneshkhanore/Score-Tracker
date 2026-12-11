@@ -12,13 +12,21 @@ function ScoreButtons({ onBall, onUndo, disabled, canUndo }) {
     setExtraRuns(1);
   }
 
+  // Fours and sixes get their own colour so boundaries stand out.
+  function runClass(r) {
+    if (r === 4) return "run-btn four";
+    if (r === 6) return "run-btn six";
+    return "run-btn";
+  }
+
   return (
     <section className="card">
-      <h3>Runs</h3>
-      <div className="button-grid">
+      <h3>Runs off the bat</h3>
+      <div className="run-pad">
         {runOptions.map((r) => (
           <button
             key={r}
+            className={runClass(r)}
             disabled={disabled}
             onClick={() => onBall({ type: BALL_TYPES.RUN, runs: r })}
           >
@@ -39,18 +47,18 @@ function ScoreButtons({ onBall, onUndo, disabled, canUndo }) {
         </select>
       </label>
 
-      <div className="button-grid">
+      <div className="extra-pad">
         <button disabled={disabled} onClick={() => addExtra(BALL_TYPES.WIDE)}>
           Wide
         </button>
         <button disabled={disabled} onClick={() => addExtra(BALL_TYPES.NO_BALL)}>
-          No Ball
+          No ball
         </button>
         <button disabled={disabled} onClick={() => addExtra(BALL_TYPES.BYE)}>
           Bye
         </button>
         <button disabled={disabled} onClick={() => addExtra(BALL_TYPES.LEG_BYE)}>
-          Leg Bye
+          Leg bye
         </button>
       </div>
 
@@ -66,7 +74,7 @@ function ScoreButtons({ onBall, onUndo, disabled, canUndo }) {
         </select>
       </label>
 
-      <div className="button-grid">
+      <div className="action-row">
         <button
           className="danger"
           disabled={disabled}
